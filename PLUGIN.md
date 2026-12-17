@@ -48,7 +48,7 @@ Quand l'utilisateur dit « débranche le plugin pont ». Le pont ne garde aucune
 
 ## Mettre à jour
 
-Après `git pull socle main`, `python3 systeme/scripts/plugins.py maj` retélécharge le pont quand le catalogue du socle (`plugins/catalogue.json`) annonce une version plus récente que `plugins/pont/VERSION`. Jusqu'au 17 décembre 2026, le pont arrivait avec le socle : s'il était ton accueil ou noté branché dans `journal/log.md`, `plugins.py maj` le retélécharge en version 1.0.0 juste après la mise à jour qui le retire du socle ; sinon, il range l'ancien dossier dans `archives/plugins/pont/`. Ses réglages (son, mouvement) vivent dans ton navigateur, pas dans le dépôt.
+Après `git pull socle main`, `python3 systeme/scripts/plugins.py maj` retélécharge le pont quand le catalogue du socle (`plugins/catalogue.json`) annonce une version plus récente que `plugins/pont/VERSION`. Jusqu'au 17 décembre 2026, le pont arrivait avec le socle : s'il était ton accueil ou noté branché dans `journal/log.md`, `plugins.py maj` le retélécharge dans la version du catalogue juste après la mise à jour qui le retire du socle ; sinon, il range l'ancien dossier dans `archives/plugins/pont/`. Ses réglages (son, mouvement) vivent dans ton navigateur, pas dans le dépôt.
 
 Depuis le 2026-12-17, le fil « Produit pour toi » n'est plus un écran du pont : il est dans le Bureau, sa partie « Ce qui s'est fait », avec ses filtres 24 h, 3 jours et 7 jours.
 
