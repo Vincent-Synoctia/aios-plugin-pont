@@ -1,4 +1,4 @@
-/* Le pont (plugin pont) : le cockpit, avec les polices du socle (interface/assets/polices). Ses couleurs et sa police
+/* Le pont (plugin pont) : le cockpit, avec les polices du socle (plugins/interface/assets/polices). Ses couleurs et sa police
    suivent Réglages > Affichage : palette.js pose les variables ci-dessous sur <html> ; ces valeurs-ci ne servent que sans lui. */
 @font-face { font-family: "Space Grotesk"; src: url('/assets/polices/space-grotesk.woff2') format('woff2'); font-weight: 300 700; font-display: swap; }
 @font-face { font-family: "JetBrains Mono"; src: url('/assets/polices/jetbrains-mono.woff2') format('woff2'); font-weight: 400 600; font-display: swap; }
