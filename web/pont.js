@@ -2,7 +2,7 @@
    Tu es au centre ; autour de toi, un mur d'écrans par grand usage. Il y a un écran par onglet du menu SM4RT
    (window.SM4RT_MENU, publié par /assets/menu.js) : quand le menu change, le pont suit. Chaque écran montre ses chiffres,
    lus en direct dans l'interface (/local/…). Un clic déplie l'écran en vraie page SM4RT, dans le cadre du pont ; Échap
-   la replie à sa place. Jarvis, celui du socle (/local/jarvis), s'appelle de partout avec « / ».
+   la replie à sa place.
    Sans serveur à part, sans rien de propre à une machine : three.js est celui du socle (/assets/three-galaxie.js). */
 (() => {
   'use strict';
@@ -419,8 +419,7 @@
   }
   function majStatut() {
     let fil = 'LE PONT', st;
-    if (J.ouvert) st = 'JARVIS · ' + ($('j-etat').textContent || '');
-    else if (etat.page) { const e = etat.page.ecran; st = 'ONGLET · ' + e.nom.toUpperCase(); fil += e.virtuel ? ' › ' + e.nom.toUpperCase() : ` › ${SECTEURS[e.s].nom.toUpperCase()} › ${e.nom.toUpperCase()}`; }
+    if (etat.page) { const e = etat.page.ecran; st = 'ONGLET · ' + e.nom.toUpperCase(); fil += e.virtuel ? ' › ' + e.nom.toUpperCase() : ` › ${SECTEURS[e.s].nom.toUpperCase()} › ${e.nom.toUpperCase()}`; }
     else { st = 'PONT · ' + SECTEURS[etat.secteur].nom.toUpperCase(); fil += ' › ' + SECTEURS[etat.secteur].nom.toUpperCase(); }
     $('statut').textContent = st; $('fil').textContent = fil;
   }
@@ -475,7 +474,7 @@
     }
     $('page-seule').href = url;
   }
-  /* Une page qui n'a pas d'écran sur les murs (une fiche, Vidéos, Jarvis…) : elle s'ouvre quand même, depuis le centre */
+  /* Une page qui n'a pas d'écran sur les murs (une fiche, une page de plugin…) : elle s'ouvre quand même, depuis le centre */
   const ecranVirtuel = (nom, url) => ({ id: 'hors-mur', nom, url, virtuel: true });
   const nomPage = (u) => { const p = u.split('?')[0].split('/').filter(Boolean)[0] || 'accueil'; return ({ competences: 'Skills', fichiers: 'Fichiers' })[p] || p.charAt(0).toUpperCase() + p.slice(1); };
   function ouvrirAdresse(url) {
@@ -487,7 +486,6 @@
   const ouvrirFiche = (chemin) => deplier(PAR_ID.fichiers || ecranVirtuel('Fichiers', '/fichiers/'), { url: '/fichiers/?f=' + enc(chemin) });
   async function deplier(e, o = {}) {
     if (etat.occupe) return;
-    if (J.ouvert) fermerJarvis();
     const url = o.url || e.url;
     if (etat.page) return basculer(e, url);
     etat.occupe = true; sons.deplie(); etat.boost = 1;
@@ -546,13 +544,12 @@
     etat.occupe = false;
   }
   async function retour() {
-    if (J.ouvert) return fermerJarvis();
     if (etat.page) return replier();
   }
 
   /* ---------- Les pages, vues de l'intérieur (même adresse que le pont) ---------- */
   /* Le menu de gauche de la page se cache (le pont a le sien) ; la page garde les couleurs choisies dans Réglages > Affichage,
-     comme le pont. Échap et « / » dans la page reviennent au pont. */
+     comme le pont. Échap dans la page revient au pont. */
   function habiller(f) {
     let d; try { d = f.contentDocument; } catch (_) { return; }
     if (!d || !d.head) return;
@@ -564,7 +561,6 @@
       const champ = ev.target && ev.target.closest && ev.target.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]');
       if (champ) return;
       if (ev.key === 'Escape' && !ev.defaultPrevented) retour();
-      else if (ev.key === '/') { ev.preventDefault(); ouvrirJarvis(); }
     });
   }
   /* Ce que les pages SM4RT demandent à leur cadre : changer d'onglet, ouvrir une fiche */
@@ -577,100 +573,10 @@
     } else if (/-copy-edit$/.test(d.type || '') && typeof d.path === 'string') ouvrirFiche(d.path);
   });
 
-  /* ---------- Jarvis : celui du socle (/local/jarvis) ---------- */
-  const SUGGESTIONS = ['Ouvre mes projets', 'Qu’est-ce qui attend ma validation ?', 'Ouvre les routines', 'Cherche une fiche sur mes objectifs'];
-  function ouvrirJarvis() {
-    if (J.ouvert) return $('j-texte').focus();
-    J.ouvert = true; J.phase = ''; sons.jOn(); etat.boost = 1;
-    const el = $('jarvis'); el.hidden = false; el.classList.remove('repond');
-    requestAnimationFrame(() => el.classList.add('ouvert'));
-    document.body.classList.add('jarvis-ouvert');
-    $('j-etat').textContent = "À L'ÉCOUTE"; $('j-etat').className = ''; $('j-moi').textContent = ''; $('j-lui').textContent = ''; $('j-carte').replaceChildren();
-    const s = $('j-suggestions'); s.replaceChildren();
-    for (const t of SUGGESTIONS) { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = () => envoyer(t); s.append(b); }
-    majStatut(); setTimeout(() => $('j-texte').focus(), 50);
-  }
-  function fermerJarvis() {
-    if (!J.ouvert) return;
-    J.ouvert = false; sons.jOff();
-    const el = $('jarvis'); el.classList.remove('ouvert'); document.body.classList.remove('jarvis-ouvert');
-    setTimeout(() => { if (!J.ouvert) el.hidden = true; }, 300);
-    $('j-texte').blur(); majStatut();
-  }
-  function etatJ(t, cls = '') { $('j-etat').textContent = t; $('j-etat').className = cls; majStatut(); }
-  async function envoyer(texte) {
-    texte = String(texte || '').trim(); if (!texte || J.phase === 'analyse') return;
-    $('jarvis').classList.add('repond'); $('j-moi').textContent = texte; $('j-lui').textContent = ''; $('j-carte').replaceChildren();
-    J.phase = 'analyse'; etatJ('ANALYSE', 'analyse'); sons.analyse();
-    let d;
-    try {
-      const r = await fetch('/local/jarvis', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ texte }) });
-      d = await r.json();
-    } catch (_) { d = { error: 'L’interface ne répond pas.' }; }
-    J.phase = '';
-    if (d.error) { etatJ('ERREUR', 'erreur'); $('j-lui').textContent = d.error; return; }
-    sons.reponse(); etatJ('RÉPONSE');
-    $('j-lui').textContent = d.reponse || '';
-    if (d.resultats && d.resultats.length) {
-      const c = document.createElement('div'); c.className = 'carte';
-      c.innerHTML = '<h4>CE QUE J’AI TROUVÉ</h4><ul></ul>';
-      for (const x of d.resultats.slice(0, 6)) {
-        const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button';
-        b.innerHTML = '<b></b><small></small>'; b.querySelector('b').textContent = x.titre || x.chemin; b.querySelector('small').textContent = x.resume || x.chemin;
-        b.onclick = () => ouvrirFiche(x.chemin); li.append(b); c.querySelector('ul').append(li);
-      }
-      $('j-carte').append(c);
-    }
-    if (d.outil === 'ouvrir_page' && (d.page || d.adresse)) {
-      const id = { competences: 'skills' }[d.page] || d.page;
-      setTimeout(() => { if (PAR_ID[id]) deplier(PAR_ID[id]); else if (d.adresse) ouvrirAdresse(d.adresse); }, 700);
-    }
-  }
-
-  /* ---------- Le dessin du réacteur, de l'onde et de la règle ---------- */
-  const rc = $('reacteur'), rctx = rc.getContext('2d');
+  /* ---------- Le dessin de l'onde et de la règle ---------- */
   const onde = $('onde'), octx = onde.getContext('2d');
   const regle = $('regle'), gctx = regle.getContext('2d');
   function taille(cv) { cv.width = Math.round(cv.clientWidth * dpr); cv.height = Math.round(cv.clientHeight * dpr); }
-  function dessinerReacteur(t, dt) {
-    const W = rc.width, H = rc.height; if (!W) return;
-    const k = W / 380, cx = W / 2, cy = H / 2;
-    const cible = J.phase === 'analyse' ? 0.32 : 0.1 + 0.08 * Math.abs(Math.sin(t * 1.3));
-    J.niveau += (cible - J.niveau) * (1 - Math.exp(-dt * 14));
-    const L = J.niveau, col = rgbDe(J.phase === 'analyse' ? COUL.a : COUL.c);
-    const rgba = (a) => `rgba(${col[0]},${col[1]},${col[2]},${a})`;
-    const vit = J.phase === 'analyse' ? 3.2 : 1;
-    rctx.clearRect(0, 0, W, H); rctx.save(); rctx.translate(cx, cy);
-    const g = rctx.createRadialGradient(0, 0, 0, 0, 0, W * 0.5);
-    g.addColorStop(0, rgba(0.16 + 0.22 * L)); g.addColorStop(0.4, rgba(0.04)); g.addColorStop(1, rgba(0));
-    rctx.fillStyle = g; rctx.fillRect(-cx, -cy, W, H);
-    rctx.lineWidth = 4 * k;
-    for (let i = 0; i < 72; i++) {
-      const a0 = i / 72 * Math.PI * 2 + t * 0.12 * vit;
-      rctx.strokeStyle = rgba(i % 6 === 0 ? 0.95 : 0.4); rctx.beginPath(); rctx.arc(0, 0, 172 * k, a0, a0 + Math.PI * 2 / 72 * 0.6); rctx.stroke();
-    }
-    rctx.lineWidth = 6 * k; rctx.strokeStyle = rgba(0.9);
-    for (let i = 0; i < 3; i++) { const a0 = -t * 0.7 * vit + i * Math.PI * 2 / 3; rctx.beginPath(); rctx.arc(0, 0, 150 * k, a0, a0 + Math.PI * 0.42); rctx.stroke(); }
-    rctx.lineWidth = 1.5 * k; rctx.strokeStyle = rgba(0.35); rctx.beginPath(); rctx.arc(0, 0, 134 * k, 0, Math.PI * 2); rctx.stroke();
-    rctx.lineWidth = 3 * k;
-    for (let i = 0; i < 96; i++) {
-      const a = i / 96 * Math.PI * 2, n = 0.5 + 0.5 * Math.sin(i * 1.7 + t * 6) * Math.sin(i * 0.43 - t * 3.3);
-      const r0 = 100 * k, len = (5 + 30 * L * n + 4 * L) * k;
-      rctx.strokeStyle = rgba(0.35 + 0.65 * n * L + 0.15);
-      rctx.beginPath(); rctx.moveTo(Math.cos(a) * r0, Math.sin(a) * r0); rctx.lineTo(Math.cos(a) * (r0 + len), Math.sin(a) * (r0 + len)); rctx.stroke();
-    }
-    rctx.save(); rctx.rotate(t * 0.25 * vit);
-    for (let i = 0; i < 10; i++) {
-      rctx.rotate(Math.PI * 2 / 10); rctx.fillStyle = rgba(0.22 + 0.4 * L);
-      rctx.beginPath(); rctx.moveTo(-9 * k, -58 * k); rctx.lineTo(9 * k, -58 * k); rctx.lineTo(13 * k, -86 * k); rctx.lineTo(-13 * k, -86 * k); rctx.closePath(); rctx.fill();
-    }
-    rctx.restore();
-    const r0 = (36 + 12 * L) * k, g2 = rctx.createRadialGradient(0, 0, 0, 0, 0, r0);
-    g2.addColorStop(0, 'rgba(255,255,255,0.95)'); g2.addColorStop(0.45, rgba(0.9)); g2.addColorStop(1, rgba(0));
-    rctx.fillStyle = g2; rctx.beginPath(); rctx.arc(0, 0, r0, 0, Math.PI * 2); rctx.fill();
-    rctx.lineWidth = 2 * k; rctx.strokeStyle = rgba(0.9); rctx.beginPath(); rctx.arc(0, 0, 48 * k, 0, Math.PI * 2); rctx.stroke();
-    rctx.restore();
-  }
   function dessinerOnde(t) {
     const W = onde.width, H = onde.height; if (!W) return;
     octx.clearRect(0, 0, W, H);
@@ -750,7 +656,6 @@
     const champ = ev.target.closest && ev.target.closest('input, textarea, [contenteditable="true"]');
     if (ev.key === 'Escape') { ev.preventDefault(); if (champ) champ.blur(); retour(); return; }
     if (champ) return;
-    if (ev.key === '/' || (ev.key.toLowerCase() === 'k' && (ev.metaKey || ev.ctrlKey))) { ev.preventDefault(); ouvrirJarvis(); return; }
     if (J.ouvert || etat.page || etat.occupe) return;
     if (ev.key === 'ArrowRight') tourner(1, false);
     else if (ev.key === 'ArrowLeft') tourner(-1, false);
@@ -763,11 +668,7 @@
     b.innerHTML = `<kbd>${s + 1}</kbd>`; b.append(S.nom); b.onclick = () => { sons.clic(); tourner(s); };
     $('secteurs').append(b);
   });
-  $('onde-btn').onclick = () => ouvrirJarvis();
-  $('page-jarvis').onclick = () => ouvrirJarvis();
   $('page-pont').onclick = () => replier();
-  $('j-form').addEventListener('submit', (ev) => { ev.preventDefault(); const v = $('j-texte').value; $('j-texte').value = ''; envoyer(v); });
-  $('jarvis').addEventListener('pointerdown', (ev) => { if (ev.target === $('jarvis')) fermerJarvis(); });
   function majOptions() {
     $('opt-son').setAttribute('aria-pressed', String(opt.son));
     $('opt-mouvement').setAttribute('aria-pressed', String(opt.mouvement));
@@ -780,7 +681,7 @@
   function redimensionner() {
     renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); bloom.setSize(innerWidth, innerHeight);
     camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
-    taille(onde); taille(regle); taille(rc);
+    taille(onde); taille(regle);
   }
   addEventListener('resize', redimensionner);
 
@@ -809,7 +710,6 @@
       e.groupe.scale.set(e.taille, e.taille * Math.max(0.02, easeOut(e.app)), e.taille);
     }
     etiquettesSecteurs.forEach((m) => { m.material.opacity = clamp(ECRANS[0].app * 1.2); });
-    if (J.ouvert || !$('jarvis').hidden) dessinerReacteur(t, dt);
     dessinerOnde(t); dessinerRegle();
     const sec = Math.floor(Date.now() / 1000);
     if (sec !== seconde) {
@@ -854,7 +754,6 @@
     }
     const h = decodeURIComponent(location.hash.slice(1));
     if (PAR_ID[h]) deplier(PAR_ID[h]);
-    else if (h === 'jarvis') ouvrirJarvis();
     else if (/^mur-[1-9]$/.test(h)) tourner(+h.slice(-1) - 1);
   }
   demarrer();

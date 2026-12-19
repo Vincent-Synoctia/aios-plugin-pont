@@ -1,6 +1,6 @@
 ---
 name: pont
-description: Le pont. La navigation de SM4RT autour d'un cockpit 3D : tu es au centre, entouré de murs d'écrans, un écran par onglet du menu, avec ses chiffres du moment. Un clic déplie l'écran en vraie page SM4RT ; Jarvis s'appelle de partout avec « / ». Il devient ton accueil.
+description: Le pont. La navigation de SM4RT autour d'un cockpit 3D : tu es au centre, entouré de murs d'écrans, un écran par onglet du menu, avec ses chiffres du moment. Un clic déplie l'écran en vraie page SM4RT. Il devient ton accueil.
 ---
 # Plugin · pont
 
@@ -13,7 +13,6 @@ Pour qui veut piloter son AIOS depuis un cockpit plutôt que depuis un menu. San
 - **Les chiffres du moment.** Chaque écran montre ce qui compte dans son onglet (ce qui attend ta validation, tes projets et leur statut, les passages des routines…), lu en direct dans l'interface (`/local/…`), et relu à chaque retour sur le pont.
 - **La vraie page au clic.** L'écran se déplie en page SM4RT, dans le cadre du pont, son menu masqué, avec les couleurs choisies dans Réglages > Affichage. Échap la replie à sa place.
 - **Tes couleurs, ton mode, ta police.** Le pont suit Réglages > Affichage, comme les pages de SM4RT : la couleur (turquoise, braise, glacier, violet) devient celle de ses écrans et de son décor, le mode jour l'éclaircit, la police devient celle de ses titres (les petites étiquettes restent en JetBrains Mono). `web/palette.js` lit le réglage (`/assets/apparence.js`) et pose les couleurs ; un réglage changé ailleurs (une page dépliée, un autre onglet) recharge le pont à sa place, sur le même mur ou la même page.
-- **Jarvis.** « / » (ou le bouton en haut) ouvre le Jarvis du socle (`/local/jarvis`) : il ouvre une page, une app, ou cherche une fiche, et le pont suit.
 
 Rien ne tourne à part : c'est une page servie par l'interface (le plugin interface, à brancher avant lui), avec le three.js et les polices du socle. Il marche sur Mac, Linux et Windows.
 
@@ -52,6 +51,6 @@ Quand l'utilisateur dit « débranche le plugin pont ». Le pont ne garde aucune
 
 Depuis le 2026-12-17, le fil « Produit pour toi » n'est plus un écran du pont : il est dans le Bureau, sa partie « Ce qui s'est fait », avec ses filtres 24 h, 3 jours et 7 jours.
 
-## Ce qui viendra
+## Ce qui a changé
 
-La voix de Jarvis, le micro, un chat avec ton agent et l'atelier (un agent qui fait lui-même ce qu'on lui confie) viendront en options, chacune facultative.
+Depuis la version 1.1.0 (2026-12-19), le pont n'a plus Jarvis : l'interface l'a retiré, car il faisait tourner un modèle à chaque phrase pour peu de chose. « / » ne fait plus rien.
