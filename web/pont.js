@@ -104,12 +104,13 @@
         lignes: l.slice(0, 5).map((x) => ({ t: x.titre || x.p, v: jj(x.depuis) })) };
     },
     projets: ({ projets: d }) => {
-      const fin = d.fin || ['clos'], actifs = (d.projets || []).filter((p) => !fin.includes(p.statut));
-      const pause = actifs.filter((p) => p.statut === 'bloque').length;
-      const tries = actifs.slice().sort((a, b) => (a.statut === 'bloque') - (b.statut === 'bloque') || (b.m || 0) - (a.m || 0));
+      const fin = d.fin || ['clos', 'abandonne'], actifs = (d.projets || []).filter((p) => !fin.includes(p.statut));
+      const enPause = p => p.statut === 'bloque' || p.statut === 'en-pause';
+      const pause = actifs.filter(enPause).length;
+      const tries = actifs.slice().sort((a, b) => enPause(a) - enPause(b) || (b.m || 0) - (a.m || 0));
       /* le plugin projets 2.0.0 ne donne plus l'avancement (plus de jalons) : le pont montre alors le statut */
       const avec = actifs.some((p) => typeof p.avancement === 'number');
-      return { chiffre: actifs.length, unite: 'ACTIFS', sous: pause ? `DONT ${nf.format(pause)} EN PAUSE` : 'UNE PROCHAINE ÉTAPE CHACUN',
+      return { chiffre: actifs.length, unite: 'EN COURS', sous: pause ? `DONT ${nf.format(pause)} EN PAUSE` : 'UNE PROCHAINE ÉTAPE CHACUN',
         puce: `${nf.format(actifs.filter((p) => p.maj === auj).length)} TOUCHÉ(S) AUJOURD'HUI`, titreListe: avec ? 'L’AVANCEMENT' : 'LES PROJETS',
         lignes: tries.slice(0, 5).map((p) => avec ? { t: p.titre || p.slug, v: (p.avancement || 0) + ' %', barre: (p.avancement || 0) / 100 }
           : { t: p.titre || p.slug, v: String(p.statut || '').toUpperCase() }) };
